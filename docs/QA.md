@@ -43,6 +43,7 @@
 - [ ] Verify service-worker install, offline reload and Add to Home Screen on real devices.
 - [x] Mobile touch-control layer added as a separate player subsystem: virtual joystick, right-side drag-look, fire, jump, reload and three weapon-slot buttons.
 - [x] Touch actions release on touch end and all held actions are cleared on application focus loss and node exit.
+- [x] HUD uses viewport-aware sizing, moves status labels to the top edge and hides desktop hints on touch devices.
 - [ ] Mobile touch-input interaction test on a real touchscreen device/browser.
 - [ ] Mobile HUD layout and performance test across portrait/landscape viewport sizes.
 
