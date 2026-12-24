@@ -18,7 +18,7 @@ Do not add melee or throwable behavior to the ranged controller. Add separate im
 - melee: `attack()`, attack cooldown, hit window / overlap query;
 - throwable: `throw_item()`, inventory count, projectile spawn.
 
-A later `WeaponDefinition` Resource can hold per-weapon data (display name, damage, cadence, range, viewmodel scene, animation set, sound set). Keep runtime state such as current ammo in the controller/instance, not in the shared Resource.
+`WeaponDefinition` is now a custom Resource at `scripts/weapons/weapon_definition.gd`. The default rifle data lives in `resources/weapons/cartoon_rifle.tres`. It stores weapon identity/type, damage, attack interval, range, magazine size, reserve ammo, reload duration, and optional viewmodel/projectile scenes. Runtime state such as current ammo remains in the controller, not in the shared Resource. New weapon definitions can be added as `.tres` resources without changing player movement code.
 
 ## Current limitations
 
