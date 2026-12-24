@@ -16,6 +16,10 @@ var _hud: CanvasLayer
 var _weapon_controller: Node
 var _inventory: Node
 var _mobile_controls: Node
+var _viewmodel: MeshInstance3D
+var _viewmodel_tween: Tween
+var _viewmodel_rest_position := Vector3.ZERO
+var _viewmodel_rest_rotation := Vector3.ZERO
 
 func _ready() -> void:
 	# Browsers require a real user gesture before pointer lock can be requested.
@@ -29,6 +33,7 @@ func _ready() -> void:
 	_weapon_controller.name = "WeaponController"
 	add_child(_weapon_controller)
 	_weapon_controller.configure(self, camera, _hud, _inventory.get_active_definition())
+	_weapon_controller.attack_started.connect(_animate_weapon)
 	_inventory.weapon_changed.connect(_on_weapon_changed)
 	_hud.update_health(health)
 	_hud.update_weapon_slot(1, _inventory.get_slot_count())
@@ -90,6 +95,9 @@ func _build_weapon_viewmodel(definition: WeaponDefinition = null) -> void:
 	var previous := camera.get_node_or_null("WeaponViewmodel")
 	if previous != null:
 		previous.queue_free()
+	if is_instance_valid(_viewmodel_tween):
+		_viewmodel_tween.kill()
+	_viewmodel = null
 	var weapon := MeshInstance3D.new()
 	weapon.name = "WeaponViewmodel"
 	var material := StandardMaterial3D.new()
@@ -119,3 +127,27 @@ func _build_weapon_viewmodel(definition: WeaponDefinition = null) -> void:
 		material.albedo_color = Color(0.62, 0.24, 0.16)
 	weapon.material_override = material
 	camera.add_child(weapon)
+	_viewmodel = weapon
+	_viewmodel_rest_position = weapon.position
+	_viewmodel_rest_rotation = weapon.rotation
+
+func _animate_weapon(weapon_type: int) -> void:
+	if not is_instance_valid(_viewmodel):
+		return
+	if is_instance_valid(_viewmodel_tween):
+		_viewmodel_tween.kill()
+	_viewmodel.position = _viewmodel_rest_position
+	_viewmodel.rotation = _viewmodel_rest_rotation
+	_viewmodel_tween = create_tween()
+	_viewmodel_tween.set_trans(Tween.TRANS_BACK)
+	_viewmodel_tween.set_ease(Tween.EASE_OUT)
+	match weapon_type:
+		WeaponDefinition.WeaponType.RANGED:
+			_viewmodel_tween.tween_property(_viewmodel, "position", _viewmodel_rest_position + Vector3(0, 0.015, 0.10), 0.055)
+			_viewmodel_tween.tween_property(_viewmodel, "position", _viewmodel_rest_position, 0.13).set_trans(Tween.TRANS_SINE)
+		WeaponDefinition.WeaponType.MELEE:
+			_viewmodel_tween.tween_property(_viewmodel, "rotation", _viewmodel_rest_rotation + Vector3(deg_to_rad(-48), 0, deg_to_rad(24)), 0.12)
+			_viewmodel_tween.tween_property(_viewmodel, "rotation", _viewmodel_rest_rotation, 0.20).set_trans(Tween.TRANS_ELASTIC)
+		WeaponDefinition.WeaponType.THROWABLE:
+			_viewmodel_tween.tween_property(_viewmodel, "position", _viewmodel_rest_position + Vector3(0, -0.10, 0.16), 0.08)
+			_viewmodel_tween.tween_property(_viewmodel, "position", _viewmodel_rest_position, 0.18).set_trans(Tween.TRANS_SINE)
