@@ -16,7 +16,8 @@ func _ready() -> void:
 func _build_arena() -> void:
 	var world := WorldEnvironment.new()
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_SKY
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.10, 0.16, 0.22)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.72, 0.79, 0.92)
 	environment.ambient_light_energy = 0.75
