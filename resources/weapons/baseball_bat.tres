@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+weapon_id = &"baseball_bat"
+display_name = "KIJ BASEBALLOWY"
+weapon_type = 1
+damage = 55
+attack_interval = 0.62
+range_meters = 2.8
+magazine_size = 0
+starting_reserve = 0
+reload_seconds = 0.0
