@@ -3,6 +3,7 @@ extends CharacterBody3D
 const HUD_SCRIPT = preload("res://scripts/ui/combat_hud.gd")
 const WEAPON_CONTROLLER_SCRIPT = preload("res://scripts/weapons/weapon_controller.gd")
 const INVENTORY_SCRIPT = preload("res://scripts/weapons/weapon_inventory.gd")
+const MOBILE_CONTROLS_SCRIPT = preload("res://scripts/player/mobile_touch_controls.gd")
 const WALK_SPEED := 6.2
 const JUMP_VELOCITY := 4.8
 const MOUSE_SENSITIVITY := 0.0019
@@ -14,6 +15,7 @@ var health := 100
 var _hud: CanvasLayer
 var _weapon_controller: Node
 var _inventory: Node
+var _mobile_controls: Node
 
 func _ready() -> void:
 	# Browsers require a real user gesture before pointer lock can be requested.
@@ -31,6 +33,10 @@ func _ready() -> void:
 	_hud.update_health(health)
 	_hud.update_weapon_slot(1, _inventory.get_slot_count())
 	_build_weapon_viewmodel()
+	_mobile_controls = MOBILE_CONTROLS_SCRIPT.new()
+	_mobile_controls.name = "MobileTouchControls"
+	_mobile_controls.configure(self, head, camera)
+	add_child(_mobile_controls)
 
 func _physics_process(delta: float) -> void:
 	_weapon_controller.tick(delta)
