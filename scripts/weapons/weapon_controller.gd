@@ -1,7 +1,7 @@
 extends Node
 ## Runtime state for a ranged weapon. Tuning is supplied by a WeaponDefinition Resource.
 
-const DEFAULT_DEFINITION: Resource = preload("res://resources/weapons/cartoon_rifle.tres")
+const DEFAULT_DEFINITION: WeaponDefinition = preload("res://resources/weapons/cartoon_rifle.tres")
 
 var ammo := 0
 var reserve_ammo := 0
@@ -11,9 +11,9 @@ var _fire_cooldown := 0.0
 var _player_body: CharacterBody3D
 var _weapon_camera: Camera3D
 var _hud: CanvasLayer
-var _definition: Resource
+var _definition: WeaponDefinition
 
-func configure(player_body: CharacterBody3D, weapon_camera: Camera3D, hud: CanvasLayer, weapon_definition: Resource = null) -> void:
+func configure(player_body: CharacterBody3D, weapon_camera: Camera3D, hud: CanvasLayer, weapon_definition: WeaponDefinition = null) -> void:
 	_player_body = player_body
 	_weapon_camera = weapon_camera
 	_hud = hud
