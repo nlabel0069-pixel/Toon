@@ -21,6 +21,7 @@ func _ready() -> void:
 	_weapon_controller.name = "WeaponController"
 	add_child(_weapon_controller)
 	_weapon_controller.configure(self, camera, _hud)
+	_hud.update_health(health)
 	_build_weapon_viewmodel()
 
 func _physics_process(delta: float) -> void:
@@ -55,6 +56,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func apply_damage(amount: int) -> void:
+	if amount <= 0 or health <= 0:
+		return
+	health = maxi(0, health - amount)
+	if is_instance_valid(_hud):
+		_hud.update_health(health)
 
 func _build_weapon_viewmodel() -> void:
 	var weapon := MeshInstance3D.new()
