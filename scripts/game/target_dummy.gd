@@ -35,15 +35,15 @@ func _build_body() -> void:
 	_add_part("ThighR", Vector3(0.15, 0.60, 0), 0.16, 0.58, 2.8, Color(0.16, 0.34, 0.62))
 	_add_part("CalfR", Vector3(0.15, 0.19, 0), 0.13, 0.48, 1.8, Color(0.16, 0.34, 0.62))
 
-	_add_joint("Neck", "Torso", "Head", Vector3(0, 1.53, 0))
-	_add_joint("ShoulderL", "Torso", "UpperArmL", Vector3(-0.27, 1.38, 0))
-	_add_joint("ElbowL", "UpperArmL", "LowerArmL", Vector3(-0.39, 1.02, 0))
-	_add_joint("ShoulderR", "Torso", "UpperArmR", Vector3(0.27, 1.38, 0))
-	_add_joint("ElbowR", "UpperArmR", "LowerArmR", Vector3(0.39, 1.02, 0))
-	_add_joint("HipL", "Torso", "ThighL", Vector3(-0.14, 0.76, 0))
-	_add_joint("KneeL", "ThighL", "CalfL", Vector3(-0.15, 0.38, 0))
-	_add_joint("HipR", "Torso", "ThighR", Vector3(0.14, 0.76, 0))
-	_add_joint("KneeR", "ThighR", "CalfR", Vector3(0.15, 0.38, 0))
+	_add_joint("Neck", "Torso", "Head", Vector3(0, 1.53, 0), Vector3(35, 45, 35))
+	_add_joint("ShoulderL", "Torso", "UpperArmL", Vector3(-0.27, 1.38, 0), Vector3(95, 55, 75))
+	_add_joint("ElbowL", "UpperArmL", "LowerArmL", Vector3(-0.39, 1.02, 0), Vector3(12, 8, 8))
+	_add_joint("ShoulderR", "Torso", "UpperArmR", Vector3(0.27, 1.38, 0), Vector3(95, 55, 75))
+	_add_joint("ElbowR", "UpperArmR", "LowerArmR", Vector3(0.39, 1.02, 0), Vector3(12, 8, 8))
+	_add_joint("HipL", "Torso", "ThighL", Vector3(-0.14, 0.76, 0), Vector3(65, 35, 35))
+	_add_joint("KneeL", "ThighL", "CalfL", Vector3(-0.15, 0.38, 0), Vector3(8, 5, 5))
+	_add_joint("HipR", "Torso", "ThighR", Vector3(0.14, 0.76, 0), Vector3(65, 35, 35))
+	_add_joint("KneeR", "ThighR", "CalfR", Vector3(0.15, 0.38, 0), Vector3(8, 5, 5))
 
 func _add_part(part_name: String, local_center: Vector3, radius: float, height: float, body_mass: float, tint: Color) -> void:
 	var body := RigidBody3D.new()
@@ -54,7 +54,14 @@ func _add_part(part_name: String, local_center: Vector3, radius: float, height: 
 	body.angular_damp = 3.0
 	body.continuous_cd = true
 	body.can_sleep = false
+	body.collision_layer = 1
+	body.collision_mask = 1
 	body.set_script(PART_SCRIPT)
+	for existing_part in _parts.values():
+		var other := existing_part as RigidBody3D
+		if is_instance_valid(other):
+			body.add_collision_exception_with(other)
+			other.add_collision_exception_with(body)
 	add_child(body)
 	body.call("configure", self)
 
@@ -85,13 +92,26 @@ func _add_part(part_name: String, local_center: Vector3, radius: float, height: 
 	_materials.append(material)
 	_material_colors.append(tint)
 
-func _add_joint(joint_name: String, parent_part: String, child_part: String, anchor: Vector3) -> void:
-	var joint := PinJoint3D.new()
+func _add_joint(joint_name: String, parent_part: String, child_part: String, anchor: Vector3, angular_limits_degrees: Vector3) -> void:
+	var joint := Generic6DOFJoint3D.new()
 	joint.name = joint_name
 	joint.position = anchor
 	joint.node_a = NodePath("../" + parent_part)
 	joint.node_b = NodePath("../" + child_part)
 	joint.exclude_nodes_from_collision = true
+	for axis in ["x", "y", "z"]:
+		joint.set("linear_limit_" + axis + "/enabled", true)
+		joint.set("linear_limit_" + axis + "/lower_distance", 0.0)
+		joint.set("linear_limit_" + axis + "/upper_distance", 0.0)
+		joint.set("angular_limit_" + axis + "/enabled", true)
+		joint.set("angular_limit_" + axis + "/damping", 2.5)
+		joint.set("angular_limit_" + axis + "/softness", 0.7)
+	joint.set("angular_limit_x/lower_angle", deg_to_rad(-angular_limits_degrees.x))
+	joint.set("angular_limit_x/upper_angle", deg_to_rad(angular_limits_degrees.x))
+	joint.set("angular_limit_y/lower_angle", deg_to_rad(-angular_limits_degrees.y))
+	joint.set("angular_limit_y/upper_angle", deg_to_rad(angular_limits_degrees.y))
+	joint.set("angular_limit_z/lower_angle", deg_to_rad(-angular_limits_degrees.z))
+	joint.set("angular_limit_z/upper_angle", deg_to_rad(angular_limits_degrees.z))
 	add_child(joint)
 
 func apply_hit(damage: int, hit_origin: Vector3 = Vector3.ZERO, force_scale: float = 1.0, hit_body: RigidBody3D = null) -> void:
