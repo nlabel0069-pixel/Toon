@@ -9,6 +9,7 @@ signal destroyed
 var health: int = 100
 var _base_color := Color(0.95, 0.38, 0.16, 1.0)
 var _flash_token := 0
+var _is_down := false
 
 @onready var visual: MeshInstance3D = $Visual
 
@@ -39,7 +40,7 @@ func _ready() -> void:
 	$Marker.material_override = marker_material
 
 func apply_hit(damage: int, hit_origin: Vector3 = Vector3.ZERO, force_scale: float = 1.0) -> void:
-	if damage <= 0 or health <= 0:
+	if damage <= 0 or health <= 0 or _is_down:
 		return
 	health = maxi(0, health - damage)
 	var away := global_position - hit_origin
@@ -50,13 +51,15 @@ func apply_hit(damage: int, hit_origin: Vector3 = Vector3.ZERO, force_scale: flo
 	apply_torque_impulse(Vector3(randf_range(-1.0, 1.0), randf_range(-0.7, 0.7), randf_range(-1.0, 1.0)) * impact_impulse * 0.16)
 	_flash(Color(0.25, 0.95, 0.55) if health == 0 else Color(1.0, 0.88, 0.25))
 	if health == 0:
+		_is_down = true
 		destroyed.emit()
-		health = max_health
 		await get_tree().create_timer(1.4).timeout
 		if is_instance_valid(self):
-			global_position.y = maxf(global_position.y, 0.9)
+			health = max_health
+			_is_down = false
 			linear_velocity = Vector3.ZERO
 			angular_velocity = Vector3.ZERO
+			global_position.y = maxf(global_position.y, 0.78)
 			sleeping = false
 
 func _flash(tint: Color) -> void:
