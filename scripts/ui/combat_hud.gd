@@ -17,7 +17,7 @@ func _ready() -> void:
 	_crosshair = _make_label("+", 34, Color(1.0, 0.96, 0.82))
 	_crosshair.set_anchors_preset(Control.PRESET_CENTER)
 	_crosshair.position = Vector2(-12, -24)
-	__root.add_child(_crosshair)
+	_root.add_child(_crosshair)
 
 	_health_label = _make_label("HP 100", 23, Color(0.45, 1.0, 0.63))
 	_health_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
