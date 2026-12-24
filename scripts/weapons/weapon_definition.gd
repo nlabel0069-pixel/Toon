@@ -1,4 +1,5 @@
 extends Resource
+class_name WeaponDefinition
 ## Immutable per-weapon tuning data. Runtime ammo belongs to the weapon instance/controller.
 
 enum WeaponType {
