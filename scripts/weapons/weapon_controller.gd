@@ -105,7 +105,7 @@ func _raycast_hit(distance: float, damage: int) -> void:
 		var collider: Object = hit.get("collider")
 		if collider != null:
 			if collider.has_method("apply_hit"):
-				collider.apply_hit(damage)
+				collider.apply_hit(damage, origin, 1.0)
 			elif collider.has_method("apply_damage"):
 				collider.apply_damage(damage)
 	if is_instance_valid(_hud):
