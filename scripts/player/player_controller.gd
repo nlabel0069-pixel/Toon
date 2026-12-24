@@ -16,7 +16,8 @@ var _weapon_controller: Node
 var _inventory: Node
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Browsers require a real user gesture before pointer lock can be requested.
+	# Capture is requested on the first left click in _unhandled_input().
 	_hud = HUD_SCRIPT.new()
 	add_child(_hud)
 	_inventory = INVENTORY_SCRIPT.new()
