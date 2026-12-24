@@ -59,6 +59,7 @@ func _physics_process(delta: float) -> void:
 
 func _on_weapon_changed(definition: WeaponDefinition) -> void:
 	_weapon_controller.equip_definition(definition)
+	_build_weapon_viewmodel(definition)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -78,16 +79,36 @@ func apply_damage(amount: int) -> void:
 	if is_instance_valid(_hud):
 		_hud.update_health(health)
 
-func _build_weapon_viewmodel() -> void:
+func _build_weapon_viewmodel(definition: WeaponDefinition = null) -> void:
+	var previous := camera.get_node_or_null("WeaponViewmodel")
+	if previous != null:
+		previous.queue_free()
 	var weapon := MeshInstance3D.new()
-	weapon.name = "CartoonRiflePlaceholder"
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.16, 0.19, 0.72)
-	weapon.mesh = mesh
-	weapon.position = Vector3(0.32, -0.28, -0.58)
+	weapon.name = "WeaponViewmodel"
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.13, 0.19, 0.24)
-	material.metallic = 0.22
-	material.roughness = 0.58
+	material.roughness = 0.62
+	if definition == null or definition.weapon_type == WeaponDefinition.WeaponType.RANGED:
+		var rifle := BoxMesh.new()
+		rifle.size = Vector3(0.16, 0.19, 0.72)
+		weapon.mesh = rifle
+		weapon.position = Vector3(0.32, -0.28, -0.58)
+		material.albedo_color = Color(0.13, 0.19, 0.24)
+		material.metallic = 0.22
+	elif definition.weapon_type == WeaponDefinition.WeaponType.MELEE:
+		var bat := CylinderMesh.new()
+		bat.top_radius = 0.045
+		bat.bottom_radius = 0.075
+		bat.height = 0.82
+		weapon.mesh = bat
+		weapon.position = Vector3(0.34, -0.25, -0.62)
+		weapon.rotation_degrees = Vector3(12, 0, -38)
+		material.albedo_color = Color(0.48, 0.25, 0.11)
+	else:
+		var brick_mesh := BoxMesh.new()
+		brick_mesh.size = Vector3(0.25, 0.14, 0.38)
+		weapon.mesh = brick_mesh
+		weapon.position = Vector3(0.32, -0.28, -0.55)
+		weapon.rotation_degrees = Vector3(8, 12, -8)
+		material.albedo_color = Color(0.62, 0.24, 0.16)
 	weapon.material_override = material
 	camera.add_child(weapon)
