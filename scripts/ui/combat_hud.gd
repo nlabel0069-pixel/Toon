@@ -2,6 +2,7 @@ extends CanvasLayer
 
 var _health_label: Label
 var _ammo_label: Label
+var _weapon_label: Label
 var _hint_label: Label
 var _crosshair: Label
 var _hit_timer := 0.0
@@ -22,6 +23,11 @@ func _ready() -> void:
 	_health_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	root.add_child(_health_label)
 
+	_weapon_label = _make_label("KARABIN", 17, Color(0.9, 0.93, 1.0))
+	_weapon_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_weapon_label.position = Vector2(-190, -108)
+	root.add_child(_weapon_label)
+
 	_ammo_label = _make_label("24 / 120", 25, Color(1.0, 0.86, 0.42))
 	_ammo_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_ammo_label.position = Vector2(-190, -78)
@@ -40,6 +46,14 @@ func update_health(health: int) -> void:
 func update_ammo(ammo: int, reserve: int, reloading: bool) -> void:
 	if is_instance_valid(_ammo_label):
 		_ammo_label.text = "PRZEŁADOWANIE…" if reloading else "%02d / %03d" % [ammo, reserve]
+
+func update_weapon_name(value: String) -> void:
+	if is_instance_valid(_weapon_label):
+		_weapon_label.text = value
+
+func update_weapon_slot(active: int, total: int) -> void:
+	if is_instance_valid(_hint_label):
+		_hint_label.text = "WASD — RUCH   MYSZ — CELOWANIE   LPM — ATAK   R — PRZEŁADUJ   1/2/3 — BROŃ   ESC — KURSOR"
 
 func update_status(health: int, ammo: int, reserve: int, reloading: bool) -> void:
 	update_health(health)
