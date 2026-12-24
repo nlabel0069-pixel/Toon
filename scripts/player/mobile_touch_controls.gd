@@ -202,7 +202,19 @@ func _pulse_action(action: String) -> void:
 	await get_tree().create_timer(0.12).timeout
 	_set_action(action, false)
 
-func _exit_tree() -> void:
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_release_all_inputs()
+
+func _release_all_inputs() -> void:
 	for action in _active_actions:
 		if _active_actions[action]:
 			Input.action_release(action)
+	_active_actions.clear()
+	_touch_modes.clear()
+	_move_touch = -1
+	_look_touch = -1
+	_move_vector = Vector2.ZERO
+
+func _exit_tree() -> void:
+	_release_all_inputs()
