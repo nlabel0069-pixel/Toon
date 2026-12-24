@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 const HUD_SCRIPT = preload("res://scripts/ui/combat_hud.gd")
 const WEAPON_CONTROLLER_SCRIPT = preload("res://scripts/weapons/weapon_controller.gd")
+const INVENTORY_SCRIPT = preload("res://scripts/weapons/weapon_inventory.gd")
 const WALK_SPEED := 6.2
 const JUMP_VELOCITY := 4.8
 const MOUSE_SENSITIVITY := 0.0019
@@ -12,16 +13,22 @@ const MOUSE_SENSITIVITY := 0.0019
 var health := 100
 var _hud: CanvasLayer
 var _weapon_controller: Node
+var _inventory: Node
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_hud = HUD_SCRIPT.new()
 	add_child(_hud)
+	_inventory = INVENTORY_SCRIPT.new()
+	_inventory.name = "WeaponInventory"
+	add_child(_inventory)
 	_weapon_controller = WEAPON_CONTROLLER_SCRIPT.new()
 	_weapon_controller.name = "WeaponController"
 	add_child(_weapon_controller)
-	_weapon_controller.configure(self, camera, _hud)
+	_weapon_controller.configure(self, camera, _hud, _inventory.get_active_definition())
+	_inventory.weapon_changed.connect(_on_weapon_changed)
 	_hud.update_health(health)
+	_hud.update_weapon_slot(1, _inventory.get_slot_count())
 	_build_weapon_viewmodel()
 
 func _physics_process(delta: float) -> void:
@@ -45,6 +52,13 @@ func _physics_process(delta: float) -> void:
 		_weapon_controller.fire()
 	if Input.is_action_just_pressed("reload"):
 		_weapon_controller.reload()
+	for slot in range(3):
+		if Input.is_action_just_pressed("weapon_slot_%d" % [slot + 1]):
+			_inventory.select_slot(slot)
+			_hud.update_weapon_slot(slot + 1, _inventory.get_slot_count())
+
+func _on_weapon_changed(definition: WeaponDefinition) -> void:
+	_weapon_controller.equip_definition(definition)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
