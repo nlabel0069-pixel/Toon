@@ -14,8 +14,9 @@ A Godot 4.6, web-first, cartoon-styled FPS prototype. The visual direction combi
 ## Design pillars
 1. Tactical readability: clear silhouettes, predictable weapon handling, readable lanes and cover.
 2. Cartoon presentation: cel shading, controlled bold palette, exaggerated hit feedback and stylized props.
-3. Mobile-ready architecture: gameplay systems separated from input presentation; touch controls remain a planned milestone.\n4. Web-first delivery: installable landscape PWA export with service-worker offline caching.
-4. Free assets only: every third-party asset must have its exact license recorded in `docs/ASSET_MANIFEST.md`.
+3. Mobile-ready architecture: gameplay systems separated from input presentation; virtual joystick, drag-look and touch action controls are implemented.
+4. Web-first delivery: installable landscape PWA export with service-worker offline caching.
+5. Free assets only: every third-party asset must have its exact license recorded in `docs/ASSET_MANIFEST.md`.
 
 ## Structure
 - `project.godot` — project settings.
