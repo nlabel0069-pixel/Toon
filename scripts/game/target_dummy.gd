@@ -1,5 +1,5 @@
 extends Node3D
-## Runtime-built articulated cartoon ragdoll made from rigid body segments and pin joints.
+## Runtime-built articulated cartoon ragdoll with limited 6DOF joints and impact-driven activation.
 
 signal destroyed
 
