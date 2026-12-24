@@ -50,7 +50,9 @@ func _build_ui() -> void:
 	_add_button("FIRE", "fire", Vector2(82, 82), Color(0.75, 0.19, 0.14, 0.78))
 	_add_button("SKOK", "jump", Vector2(62, 62), Color(0.17, 0.42, 0.68, 0.82))
 	_add_button("R", "reload", Vector2(52, 52), Color(0.20, 0.25, 0.32, 0.82))
-	_add_button("BROŃ", "weapon_slot_2", Vector2(58, 58), Color(0.28, 0.34, 0.22, 0.82))
+	_add_button("1", "weapon_slot_1", Vector2(48, 48), Color(0.28, 0.34, 0.22, 0.82))
+	_add_button("2", "weapon_slot_2", Vector2(48, 48), Color(0.28, 0.34, 0.22, 0.82))
+	_add_button("3", "weapon_slot_3", Vector2(48, 48), Color(0.28, 0.34, 0.22, 0.82))
 	_root.visible = _is_mobile
 
 func _make_panel(color: Color, radius: int) -> Panel:
@@ -97,7 +99,9 @@ func _layout_ui() -> void:
 	_place_button("fire", Vector2(viewport_size.x - 112, viewport_size.y - 120))
 	_place_button("jump", Vector2(viewport_size.x - 215, viewport_size.y - 94))
 	_place_button("reload", Vector2(viewport_size.x - 104, viewport_size.y - 222))
-	_place_button("weapon_slot_2", Vector2(viewport_size.x - 220, viewport_size.y - 205))
+	_place_button("weapon_slot_1", Vector2(viewport_size.x - 325, viewport_size.y - 215))
+	_place_button("weapon_slot_2", Vector2(viewport_size.x - 265, viewport_size.y - 215))
+	_place_button("weapon_slot_3", Vector2(viewport_size.x - 205, viewport_size.y - 275))
 
 func _place_button(action: String, center: Vector2) -> void:
 	var entry: Dictionary = _button_rects[action]
