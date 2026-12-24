@@ -29,3 +29,8 @@ Do not put weapon-specific attack logic in player movement. Add new tuning as a 
 - The brick projectile is a simple rigid body; collision layers, impact effects and pickup/refill loops need in-engine tuning.
 - The active weapon name is shown in HUD, but there is no dedicated weapon wheel or mobile touch selector.
 - Validate GDScript parsing, Resource loading, projectile collision and all combat flows in Godot 4.6 before treating them as runtime-tested.
+
+
+## Physics hit response
+
+The target dummy is now a `RigidBody3D` with a capsule collider. Weapon hits pass the ray origin into `apply_hit`, allowing the target to receive directional impulse and a small torque response. Brick impacts use a stronger impulse. The target enters a short down state at zero health, ignores additional damage during that interval, then restores health and stabilizes. This is a single-body knockback prototype, not a fully articulated ragdoll.
