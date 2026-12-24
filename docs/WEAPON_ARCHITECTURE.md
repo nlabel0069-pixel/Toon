@@ -34,3 +34,10 @@ Do not put weapon-specific attack logic in player movement. Add new tuning as a 
 ## Physics hit response
 
 The target dummy is now a `RigidBody3D` with a capsule collider. Weapon hits pass the ray origin into `apply_hit`, allowing the target to receive directional impulse and a small torque response. Brick impacts use a stronger impulse. The target enters a short down state at zero health, ignores additional damage during that interval, then restores health and stabilizes. This is a single-body knockback prototype, not a fully articulated ragdoll.
+
+
+## Articulated ragdoll prototype
+
+The target dummy is now a controller root that constructs ten rigid-body segments at runtime: torso, head, upper/lower arms and upper/lower legs. Nine `PinJoint3D` connections link neck, shoulders, elbows, hips and knees. Each segment has its own capsule collider and toon material. A small segment script forwards damage to the root controller while preserving the struck body, so impact impulses are applied to the actual hit limb rather than always to the torso.
+
+At zero health the controller enters a short down state, ignores additional damage, then resets segment transforms and velocities to the authored standing layout. This is an early ragdoll prototype: joints currently use pin-joint rotation without tuned angular limits, and there is no animated motor/stand-up blend yet.
