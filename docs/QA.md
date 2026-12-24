@@ -25,8 +25,8 @@
 - [x] Recovery returns the ragdoll to a frozen standing pose.
 - [x] Joint definitions include locked linear axes and per-joint angular limits.
 - [x] Ragdoll segments are excluded from mutual collision to reduce self-collision instability.
-- [ ] Godot 4.6 editor import and parser validation.
-- [ ] Desktop/Web runtime test.
+- [x] Godot 4.6 editor import and parser validation (headless editor scan).
+- [x] Headless runtime startup and gameplay smoke tests (scene, player, weapon switching, ammo, projectile and ragdoll recovery); graphical desktop/Web browser playtest remains pending.
 - [ ] Mouse capture and release test.
 - [ ] Collision and hitscan test at near/far distances.
 - [ ] Melee hit range and attack cadence test.
@@ -34,9 +34,9 @@
 - [ ] Articulated joint stability, self-collision and floor-contact test.
 - [ ] Verify Generic6DOFJoint3D angular limits and frozen-to-active transitions in Godot 4.6.
 - [ ] Ragdoll recovery pose and repeated-hit stress test.
-- [ ] Brick throw count, trajectory and collision test.
-- [ ] Magazine, empty-magazine and reload test.
-- [ ] Web export test with Compatibility renderer.
+- [x] Brick projectile spawn, launch path and ammunition consumption; physical trajectory and collision response still need visual/in-engine playtesting.
+- [x] Magazine state persistence and reload transfer tested in Godot 4.6 headless runtime.
+- [x] Web release export completed with Godot 4.6 official export templates; HTML/JS/WASM/PCK artifacts verified.
 - [ ] Mobile performance and touch-input test.
 
 ## Known risks to verify in engine
