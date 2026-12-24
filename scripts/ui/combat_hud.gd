@@ -33,11 +33,17 @@ func _ready() -> void:
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(_hint_label)
 
-func update_status(health: int, ammo: int, reserve: int, reloading: bool) -> void:
+func update_health(health: int) -> void:
 	if is_instance_valid(_health_label):
-		_health_label.text = "HP %d" % health
+		_health_label.text = "HP %d" % maxi(0, health)
+
+func update_ammo(ammo: int, reserve: int, reloading: bool) -> void:
 	if is_instance_valid(_ammo_label):
 		_ammo_label.text = "PRZEŁADOWANIE…" if reloading else "%02d / %03d" % [ammo, reserve]
+
+func update_status(health: int, ammo: int, reserve: int, reloading: bool) -> void:
+	update_health(health)
+	update_ammo(ammo, reserve, reloading)
 
 func show_hit_marker(hit: bool) -> void:
 	if not is_instance_valid(_crosshair):
