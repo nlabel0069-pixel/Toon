@@ -25,9 +25,9 @@
 - [x] Recovery returns the ragdoll to a frozen standing pose.
 - [x] Joint definitions include locked linear axes and per-joint angular limits.
 - [x] Ragdoll segments are excluded from mutual collision to reduce self-collision instability.
-- [x] Godot 4.6 editor import and parser validation (headless editor scan).
-- [x] Headless runtime startup and gameplay smoke tests (scene, player, weapon switching, ammo, projectile and ragdoll recovery); graphical desktop/Web browser playtest remains pending.
-- [x] Chromium WebGL 2 boot test: Godot 4.6 Compatibility renderer initialized successfully in headless Chromium (SwiftShader).
+- [x] Godot 4.6 editor import and parser validation (headless editor scan); repeated against the current main snapshot in the cloud on 2026-12-24.
+- [x] Headless runtime startup and gameplay smoke tests (scene, player, weapon switching, ammo, projectile and ragdoll recovery); current main also passed a cloud scene-instantiation test for Player, HUD and MobileTouchControls.
+- [x] Chromium WebGL 2 boot test: current Web export loaded in headless Chromium/SwiftShader; canvas initialized at 780×437, WebGL 2 context available, Godot 4.6 Compatibility renderer reported, no JS exception or boot-failure event captured.
 - [x] Browser startup no longer requests pointer lock from `_ready`; capture is deferred to a real left-click user gesture.
 - [ ] Verify pointer lock is acquired and released through actual browser interaction.
 - [ ] Collision and hitscan test at near/far distances.
@@ -38,15 +38,16 @@
 - [ ] Ragdoll recovery pose and repeated-hit stress test.
 - [x] Brick projectile spawn, launch path and ammunition consumption; physical trajectory and collision response still need visual/in-engine playtesting.
 - [x] Magazine state persistence and reload transfer tested in Godot 4.6 headless runtime.
-- [x] Web release export completed with Godot 4.6 official export templates; HTML/JS/WASM/PCK artifacts verified.
+- [x] Web release export completed in cloud with Godot 4.6 official export templates; HTML/JS/WASM/PCK and PWA icon/manifest/service-worker artifacts verified.
 - [x] PWA export generated a standalone/landscape manifest, three icon sizes and a service worker.
 - [ ] Verify service-worker install, offline reload and Add to Home Screen on real devices.
 - [x] Mobile touch-control layer added as a separate player subsystem: virtual joystick, right-side drag-look, fire, jump, reload and three weapon-slot buttons.
 - [x] Touch actions release on touch end and all held actions are cleared on application focus loss and node exit.
+- [x] Cloud GDScript interaction test simulated joystick forward/neutral, look-touch assignment, fire press/release and focus-loss cleanup successfully; this does not replace physical-device testing.
 - [x] HUD uses viewport-aware sizing, moves status labels to the top edge and hides desktop hints on touch devices.
 - [x] Weapon controller emits attack events only after a successful attack/throw dispatch.
 - [x] Viewmodel feedback tweens implement ranged recoil, melee swing and throwable wind-up/return; visual timing still needs in-engine tuning.
-- [ ] Mobile touch-input interaction test on a real touchscreen device/browser.
+- [ ] Mobile touch-input interaction test on a real touchscreen device/browser (cloud simulation only; physical touch still pending).
 - [ ] Mobile HUD layout and performance test across portrait/landscape viewport sizes.
 
 ## Known risks to verify in engine
