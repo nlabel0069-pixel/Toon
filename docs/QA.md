@@ -27,7 +27,7 @@
 - [x] Ragdoll segments are excluded from mutual collision to reduce self-collision instability.
 - [x] Godot 4.6 editor import and parser validation (headless editor scan).
 - [x] Headless runtime startup and gameplay smoke tests (scene, player, weapon switching, ammo, projectile and ragdoll recovery); graphical desktop/Web browser playtest remains pending.
-- [ ] Mouse capture and release test.
+- [x] Chromium WebGL 2 boot test: Godot 4.6 Compatibility renderer initialized successfully in headless Chromium (SwiftShader).\n- [x] Browser startup no longer requests pointer lock from `_ready`; capture is deferred to a real left-click user gesture.\n- [ ] Verify pointer lock is acquired and released through actual browser interaction.
 - [ ] Collision and hitscan test at near/far distances.
 - [ ] Melee hit range and attack cadence test.
 - [ ] Target knockback, angular response and down-state recovery test.
@@ -37,7 +37,7 @@
 - [x] Brick projectile spawn, launch path and ammunition consumption; physical trajectory and collision response still need visual/in-engine playtesting.
 - [x] Magazine state persistence and reload transfer tested in Godot 4.6 headless runtime.
 - [x] Web release export completed with Godot 4.6 official export templates; HTML/JS/WASM/PCK artifacts verified.
-- [ ] Mobile performance and touch-input test.
+- [x] PWA export generated a standalone/landscape manifest, three icon sizes and a service worker.\n- [ ] Verify service-worker install, offline reload and Add to Home Screen on real devices.\n- [ ] Mobile performance and touch-input test.
 
 ## Known risks to verify in engine
 - Godot project input event serialization must be confirmed by opening the project in Godot 4.6.
