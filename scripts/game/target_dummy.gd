@@ -13,6 +13,8 @@ const BASE_COLOR := Color(0.95, 0.38, 0.16, 1.0)
 var health: int = 100
 var _parts: Dictionary = {}
 var _materials: Array[StandardMaterial3D] = []
+var _material_colors: Array[Color] = []
+var _rest_positions: Dictionary = {}
 var _is_down := false
 var _flash_token := 0
 
@@ -54,7 +56,7 @@ func _add_part(part_name: String, local_center: Vector3, radius: float, height: 
 	body.can_sleep = false
 	body.set_script(PART_SCRIPT)
 	add_child(body)
-	body.configure(self)
+	body.call("configure", self)
 
 	var shape_node := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
@@ -79,7 +81,9 @@ func _add_part(part_name: String, local_center: Vector3, radius: float, height: 
 	body.add_child(visual)
 
 	_parts[part_name] = body
+	_rest_positions[part_name] = local_center
 	_materials.append(material)
+	_material_colors.append(tint)
 
 func _add_joint(joint_name: String, parent_part: String, child_part: String, anchor: Vector3) -> void:
 	var joint := PinJoint3D.new()
@@ -119,6 +123,7 @@ func _recover_after_delay() -> void:
 			continue
 		body.linear_velocity = Vector3.ZERO
 		body.angular_velocity = Vector3.ZERO
+		body.global_transform = global_transform * Transform3D(Basis.IDENTITY, _rest_positions[part_name])
 		body.sleeping = false
 	health = max_health
 	_is_down = false
@@ -131,6 +136,6 @@ func _flash(tint: Color) -> void:
 	await get_tree().create_timer(0.1).timeout
 	if token != _flash_token:
 		return
-	for material in _materials:
-		if is_instance_valid(material):
-			material.albedo_color = BASE_COLOR
+	for index in range(_materials.size()):
+		if is_instance_valid(_materials[index]):
+			_materials[index].albedo_color = _material_colors[index]
