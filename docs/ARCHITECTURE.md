@@ -1,13 +1,16 @@
 # Prototype architecture
 
 ## Runtime flow
-`scenes/Main.tscn` builds a temporary training arena, creates the player and spawns target dummies. The geometry is deliberately procedural and temporary so gameplay can be tested without waiting for art imports.
+`scenes/Main.tscn` builds a temporary training arena, creates the player and spawns three articulated target dummies. Geometry is procedural and intentionally temporary while gameplay systems are being established.
 
 ## Systems
-- `Player.tscn` + `scripts/player/player_controller.gd`: CharacterBody3D movement, mouse look, hitscan firing, magazine and reserve ammo.
-- `scripts/ui/combat_hud.gd`: runtime HUD; no gameplay state is stored in the UI.
-- `TargetDummy.tscn` + `scripts/game/target_dummy.gd`: damageable training target.
-- `scripts/game/main.gd`: prototype arena assembly and spawn points.
+- `Player.tscn` + `scripts/player/player_controller.gd`: CharacterBody3D movement, mouse look, health state, HUD bootstrap and numeric weapon-slot input.
+- `scripts/weapons/weapon_inventory.gd`: three-slot loadout (cartoon rifle, baseball bat, brick) and active-definition switching.
+- `scripts/weapons/weapon_controller.gd`: ranged hitscan, melee hitscan, throwable projectiles, per-weapon ammo persistence and reload cancellation when switching weapons.
+- `resources/weapons/*.tres` + `scripts/weapons/weapon_definition.gd`: data-driven weapon tuning.
+- `scripts/ui/combat_hud.gd`: runtime HUD; gameplay state remains outside the UI.
+- `TargetDummy.tscn` + `scripts/game/target_dummy.gd`: runtime-built ten-part articulated ragdoll with nine limited 6DOF joints, segment damage forwarding and timed reset.
+- `scripts/game/main.gd`: procedural prototype arena and spawn points.
 
 ## Rendering and platform
 Use Godot 4.6 Compatibility renderer for broad WebGL support. Keep materials simple, avoid expensive screen-space effects, and profile on target mobile devices before raising visual quality.
@@ -21,7 +24,9 @@ Use Godot 4.6 Compatibility renderer for broad WebGL support. Keep materials sim
 6. Add audio, comic-book impact effects and final cel-shaded art direction.
 
 ## Known prototype limitations
-- No multiplayer, bot navigation, weapon switching, sound or touch controls yet.
-- Player health is a HUD placeholder; damage intake is not implemented.
-- Hitscan combat is local and intended for offline prototype validation.
+- The current arena, target bodies and weapon viewmodels use primitive procedural geometry.
+- No multiplayer, bot navigation, round objectives, score loop or touch controls yet.
+- Player damage API and HUD are present, but no enemy attack loop currently calls the damage API.
+- Audio is not yet integrated.
+- The current ragdoll recovery is a direct pose reset, not an animated stand-up sequence.
 - Engine import/runtime has not been validated until tested in Godot 4.6.
