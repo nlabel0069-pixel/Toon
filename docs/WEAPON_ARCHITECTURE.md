@@ -38,6 +38,8 @@ The target dummy is now a `RigidBody3D` with a capsule collider. Weapon hits pas
 
 ## Articulated ragdoll prototype
 
-The target dummy is now a controller root that constructs ten rigid-body segments at runtime: torso, head, upper/lower arms and upper/lower legs. Nine `PinJoint3D` connections link neck, shoulders, elbows, hips and knees. Each segment has its own capsule collider and toon material. A small segment script forwards damage to the root controller while preserving the struck body, so impact impulses are applied to the actual hit limb rather than always to the torso.
+The target dummy is a controller root that constructs ten rigid-body segments at runtime: torso, head, upper/lower arms and upper/lower legs. Nine `Generic6DOFJoint3D` connections link neck, shoulders, elbows, hips and knees. Linear motion is locked at each joint and angular motion has per-joint limits. Each segment has its own capsule collider and toon material. A segment script forwards damage to the root controller while preserving the struck body, so impact impulses are applied to the actual hit limb rather than always to the torso.
 
-At zero health the controller enters a short down state, ignores additional damage, then resets segment transforms and velocities to the authored standing layout. This is an early ragdoll prototype: joints currently use pin-joint rotation without tuned angular limits, and there is no animated motor/stand-up blend yet.
+Adjacent and non-adjacent ragdoll parts are excluded from mutual collision to reduce solver instability; each segment still collides with the arena. The parts start frozen in a stable standing pose. The first hit unfreezes the articulated body; after a lethal down state, the controller resets segment transforms and velocities and freezes them again. This is a deterministic prototype recovery pose, not an animated stand-up or active balance controller.
+
+The joint limits use the Godot 4.6 `Generic6DOFJoint3D` axis properties. Their exact feel and solver stability still require in-engine tuning.
