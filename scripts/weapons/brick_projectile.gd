@@ -17,7 +17,7 @@ func _on_body_entered(body: Node) -> void:
 		return
 	_spent = true
 	if body.has_method("apply_hit"):
-		body.apply_hit(damage)
+		body.apply_hit(damage, global_position, 1.8)
 	elif body.has_method("apply_damage"):
 		body.apply_damage(damage)
 	queue_free()
