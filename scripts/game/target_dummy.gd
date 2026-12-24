@@ -16,6 +16,7 @@ var _materials: Array[StandardMaterial3D] = []
 var _material_colors: Array[Color] = []
 var _rest_positions: Dictionary = {}
 var _is_down := false
+var _ragdoll_active := false
 var _flash_token := 0
 
 func _ready() -> void:
@@ -54,6 +55,7 @@ func _add_part(part_name: String, local_center: Vector3, radius: float, height: 
 	body.angular_damp = 3.0
 	body.continuous_cd = true
 	body.can_sleep = false
+	body.freeze = true
 	body.collision_layer = 1
 	body.collision_mask = 1
 	body.set_script(PART_SCRIPT)
@@ -117,6 +119,7 @@ func _add_joint(joint_name: String, parent_part: String, child_part: String, anc
 func apply_hit(damage: int, hit_origin: Vector3 = Vector3.ZERO, force_scale: float = 1.0, hit_body: RigidBody3D = null) -> void:
 	if damage <= 0 or _is_down:
 		return
+	_set_ragdoll_active(true)
 	health = maxi(0, health - damage)
 	var body := hit_body if is_instance_valid(hit_body) else _parts.get("Torso") as RigidBody3D
 	if is_instance_valid(body):
@@ -141,12 +144,24 @@ func _recover_after_delay() -> void:
 		var body := _parts[part_name] as RigidBody3D
 		if not is_instance_valid(body):
 			continue
+		body.freeze = true
 		body.linear_velocity = Vector3.ZERO
 		body.angular_velocity = Vector3.ZERO
 		body.global_transform = global_transform * Transform3D(Basis.IDENTITY, _rest_positions[part_name])
-		body.sleeping = false
+	_ragdoll_active = false
 	health = max_health
 	_is_down = false
+
+func _set_ragdoll_active(active: bool) -> void:
+	if _ragdoll_active == active:
+		return
+	_ragdoll_active = active
+	for body_value in _parts.values():
+		var body := body_value as RigidBody3D
+		if is_instance_valid(body):
+			body.freeze = not active
+			if active:
+				body.sleeping = false
 
 func _flash(tint: Color) -> void:
 	_flash_token += 1
