@@ -6,6 +6,8 @@
 - [x] Gameplay systems are separated by responsibility.
 - [x] Health and ammunition HUD updates are independent.
 - [x] Hitscan query excludes the player body by RID.
+- [x] Ranged weapon tuning is stored in a reusable WeaponDefinition resource.
+- [x] Default rifle tuning is externalized to a .tres resource.
 - [x] Third-party asset candidates are listed with license status.
 - [ ] Godot 4.6 editor import and parser validation.
 - [ ] Desktop/Web runtime test.
