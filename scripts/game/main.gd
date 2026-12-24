@@ -51,7 +51,11 @@ func _add_box(label: String, at: Vector3, dimensions: Vector3, tint: Color) -> v
 	visual.mesh = mesh
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
-	material.roughness = 0.9
+	material.roughness = 0.88
+	material.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	material.rim_enabled = true
+	material.rim = 0.22
+	material.rim_tint = 0.45
 	visual.material_override = material
 	body.add_child(visual)
 	add_child(body)
