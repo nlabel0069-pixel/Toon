@@ -15,6 +15,10 @@ func _ready() -> void:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = _base_color
 	material.roughness = 0.8
+	material.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	material.rim_enabled = true
+	material.rim = 0.35
+	material.rim_tint = 0.55
 	$Visual.material_override = material
 	var marker_mesh := SphereMesh.new()
 	marker_mesh.radius = 0.2
@@ -22,6 +26,8 @@ func _ready() -> void:
 	$Marker.mesh = marker_mesh
 	var marker_material := StandardMaterial3D.new()
 	marker_material.albedo_color = Color(1.0, 0.82, 0.25)
+	marker_material.emission_enabled = true
+	marker_material.emission = Color(0.9, 0.55, 0.08)
 	$Marker.material_override = marker_material
 
 func apply_hit(damage: int) -> void:
