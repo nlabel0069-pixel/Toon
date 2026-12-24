@@ -1,6 +1,8 @@
 extends Node
 ## Runtime weapon state. Definitions are shared Resources; ammo is kept per weapon id.
 
+signal attack_started(weapon_type: int)
+
 const DEFAULT_DEFINITION: WeaponDefinition = preload("res://resources/weapons/cartoon_rifle.tres")
 
 var ammo := 0
@@ -63,11 +65,13 @@ func _fire_ranged() -> void:
 	ammo -= 1
 	_fire_cooldown = _stat_float("attack_interval", 0.2)
 	_raycast_hit(_stat_float("range_meters", 100.0), _stat_int("damage", 1))
+	attack_started.emit(int(_definition.weapon_type))
 	_update_hud()
 
 func _fire_melee() -> void:
 	_fire_cooldown = _stat_float("attack_interval", 0.6)
 	_raycast_hit(_stat_float("range_meters", 2.8), _stat_int("damage", 30))
+	attack_started.emit(int(_definition.weapon_type))
 	_update_hud()
 
 func _throw_projectile() -> void:
@@ -102,6 +106,7 @@ func _throw_projectile() -> void:
 		push_warning("WeaponController: projectile root must be a Node3D.")
 		return
 	projectile.launch(-_weapon_camera.global_basis.z)
+	attack_started.emit(int(_definition.weapon_type))
 
 	if ammo > 0:
 		ammo -= 1
