@@ -8,6 +8,7 @@ var reserve_ammo := 0
 var is_reloading := false
 
 var _fire_cooldown := 0.0
+var _reload_token := 0
 var _player_body: CharacterBody3D
 var _weapon_camera: Camera3D
 var _hud: CanvasLayer
@@ -26,6 +27,7 @@ func equip_definition(next_definition: WeaponDefinition) -> void:
 		return
 	if is_instance_valid(_definition):
 		_ammo_by_weapon[_definition.weapon_id] = [ammo, reserve_ammo]
+	_reload_token += 1
 	_definition = next_definition
 	is_reloading = false
 	if _ammo_by_weapon.has(_definition.weapon_id):
@@ -114,9 +116,11 @@ func reload() -> void:
 	if is_reloading or magazine_size <= 0 or ammo >= magazine_size or reserve_ammo <= 0:
 		return
 	is_reloading = true
+	_reload_token += 1
+	var active_reload_token := _reload_token
 	_update_hud()
 	await get_tree().create_timer(_stat_float("reload_seconds", 0.0)).timeout
-	if not is_inside_tree():
+	if not is_inside_tree() or active_reload_token != _reload_token:
 		return
 	var needed := magazine_size - ammo
 	var loaded := mini(needed, reserve_ammo)
