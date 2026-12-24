@@ -14,7 +14,7 @@ A Godot 4.6, web-first, cartoon-styled FPS prototype. The visual direction combi
 ## Design pillars
 1. Tactical readability: clear silhouettes, predictable weapon handling, readable lanes and cover.
 2. Cartoon presentation: cel shading, controlled bold palette, exaggerated hit feedback and stylized props.
-3. Mobile-ready architecture: gameplay systems separated from input presentation; touch controls remain a planned milestone.
+3. Mobile-ready architecture: gameplay systems separated from input presentation; touch controls remain a planned milestone.\n4. Web-first delivery: installable landscape PWA export with service-worker offline caching.
 4. Free assets only: every third-party asset must have its exact license recorded in `docs/ASSET_MANIFEST.md`.
 
 ## Structure
@@ -34,4 +34,4 @@ Open this folder in Godot 4.6 and run the project (F6/F5). Primitive placeholder
 No paid assets. Do not redistribute third-party archives unless their license explicitly permits it. Prefer official download links and record license, source URL, version and imported paths.
 
 ## Validation status
-The code has received static review, but Godot 4.6 editor import, parser validation, desktop/Web runtime, and mobile input/performance have not yet been executed. See `docs/QA.md`; unchecked items must remain unverified until tested in-engine.
+Godot 4.6 editor import and headless gameplay checks pass. The Web export has been loaded in Chromium with WebGL 2, and the PWA manifest, icons and service worker have been verified. Pointer-lock interaction, offline installation, touch controls and mobile performance still require dedicated testing. See `docs/QA.md`.
