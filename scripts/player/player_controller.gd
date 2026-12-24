@@ -23,7 +23,7 @@ var _hud: CanvasLayer
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_hud = HUD_SCRIPT.new()
-	get_tree().root.add_child.call_deferred(_hud)
+	add_child(_hud)
 	_build_weapon_viewmodel()
 	_update_hud()
 
@@ -36,7 +36,7 @@ func _physics_process(delta: float) -> void:
 
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := (transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
-	if direction:
+	if direction.length_squared() > 0.0001:
 		velocity.x = direction.x * WALK_SPEED
 		velocity.z = direction.z * WALK_SPEED
 	else:
@@ -75,7 +75,7 @@ func _fire() -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
 		var collider: Object = hit.get("collider")
-		if collider and collider.has_method("apply_hit"):
+		if collider != null and collider.has_method("apply_hit"):
 			collider.apply_hit(DAMAGE)
 		camera.rotation.x = clampf(camera.rotation.x - 0.012, deg_to_rad(-82), deg_to_rad(82))
 	_hud.show_hit_marker(not hit.is_empty())
