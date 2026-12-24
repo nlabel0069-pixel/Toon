@@ -17,26 +17,27 @@ func _ready() -> void:
 	_crosshair = _make_label("+", 34, Color(1.0, 0.96, 0.82))
 	_crosshair.set_anchors_preset(Control.PRESET_CENTER)
 	_crosshair.position = Vector2(-12, -24)
-	_root.add_child(_crosshair)
+	__root.add_child(_crosshair)
 
 	_health_label = _make_label("HP 100", 23, Color(0.45, 1.0, 0.63))
 	_health_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	root.add_child(_health_label)
+	_root.add_child(_health_label)
 
 	_weapon_label = _make_label("KARABIN", 17, Color(0.9, 0.93, 1.0))
 	_weapon_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	root.add_child(_weapon_label)
+	_root.add_child(_weapon_label)
 
 	_ammo_label = _make_label("24 / 120", 25, Color(1.0, 0.86, 0.42))
 	_ammo_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	root.add_child(_ammo_label)
+	_root.add_child(_ammo_label)
 
 	_hint_label = _make_label("WASD — ruch   MYSZ — celowanie   LPM — strzał   R — przeładuj   ESC — kursor", 15, Color(0.9, 0.93, 1.0))
 	_hint_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_hint_label.position = Vector2(0, -31)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root.add_child(_hint_label)
-
+	_root.add_child(_hint_label)
+	get_viewport().size_changed.connect(_layout_hud)
+	_layout_hud()
 
 func _layout_hud() -> void:
 	if not is_instance_valid(_root):
