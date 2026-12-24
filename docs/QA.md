@@ -4,6 +4,8 @@
 - [x] Main scene points to a valid project path.
 - [x] Player and target scenes reference their scripts.
 - [x] Gameplay systems are separated by responsibility.
+- [x] Health and ammunition HUD updates are independent.
+- [x] Hitscan query excludes the player body by RID.
 - [x] Third-party asset candidates are listed with license status.
 - [ ] Godot 4.6 editor import and parser validation.
 - [ ] Desktop/Web runtime test.
