@@ -41,7 +41,7 @@ func fire() -> void:
 	var origin := _weapon_camera.global_position
 	var endpoint := origin + (-_weapon_camera.global_basis.z * HIT_DISTANCE)
 	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
-	query.exclude = [_player_body]
+	query.exclude = [_player_body.get_rid()]
 	var hit := _player_body.get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
 		var collider: Object = hit.get("collider")
@@ -69,4 +69,4 @@ func reload() -> void:
 
 func _update_hud() -> void:
 	if is_instance_valid(_hud):
-		_hud.update_status(100, ammo, reserve_ammo, is_reloading)
+		_hud.update_ammo(ammo, reserve_ammo, is_reloading)
