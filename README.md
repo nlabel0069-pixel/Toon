@@ -7,6 +7,7 @@ A Godot 4.6, web-first, cartoon-styled FPS prototype. The visual direction combi
 - Three weapon slots: cartoon rifle, baseball bat and throwable brick.
 - Data-driven weapon definitions and per-weapon ammunition state.
 - Hitscan ranged and melee attacks, reload and physics projectile throwing.
+- Procedural weapon feedback: rifle recoil, baseball-bat swing and brick throw motion.
 - Runtime HUD with health, active weapon, ammo and hit marker.
 - Three articulated ragdoll training targets in a procedural arena.
 - Godot Compatibility renderer selected for WebGL-oriented development.
