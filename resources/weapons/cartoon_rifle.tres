@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+weapon_id = &"cartoon_rifle"
+display_name = "Cartoon Rifle"
+weapon_type = 0
+damage = 34
+attack_interval = 0.115
+range_meters = 100.0
+magazine_size = 24
+starting_reserve = 120
+reload_seconds = 1.35
