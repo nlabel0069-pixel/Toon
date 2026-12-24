@@ -1,29 +1,31 @@
 # Weapon architecture
 
-## Current prototype
+## Runtime ownership
 
-Player locomotion and ranged weapon state are separate:
+- `player_controller.gd` owns locomotion, view rotation and input routing.
+- `weapon_inventory.gd` owns the ordered loadout and slot selection.
+- `weapon_controller.gd` owns the active weapon runtime state and dispatches attacks by `WeaponDefinition.weapon_type`.
+- `combat_hud.gd` displays health, ammo and the active weapon name.
+- `WeaponDefinition` Resources contain shared tuning; mutable ammunition is stored by weapon id in the runtime controller.
 
-- `scripts/player/player_controller.gd` owns movement, view rotation, input routing, and the first-person viewmodel attachment point.
-- `scripts/weapons/weapon_controller.gd` owns magazine state, reserve ammunition, fire cadence, hitscan queries, damage dispatch, reload timing, and weapon-related HUD updates.
-- `scripts/ui/combat_hud.gd` remains a presentation-only CanvasLayer.
+## Current loadout
 
-The player creates the weapon controller as a child and injects the player body, camera, and HUD through `configure()`. This avoids hard-coded scene paths inside the weapon logic and gives future weapon implementations a clear integration boundary.
+| Slot | Definition | Behaviour |
+|---|---|---|
+| 1 | Cartoon rifle | Hitscan, magazine and reserve ammo, timed reload |
+| 2 | Baseball bat | Short-range ray attack with melee damage/cooldown |
+| 3 | Brick | Spawns a physics projectile with finite throw count |
 
-## Extension path
+Keys 1/2/3 select slots. LMB attacks with the active weapon. R requests a reload; weapons without magazines ignore it.
 
-Do not add melee or throwable behavior to the ranged controller. Add separate implementations behind a small common contract when they are introduced:
+## Extension rules
 
-- ranged: `fire()`, `reload()`, ammunition state;
-- melee: `attack()`, attack cooldown, hit window / overlap query;
-- throwable: `throw_item()`, inventory count, projectile spawn.
+Do not put weapon-specific attack logic in player movement. Add new tuning as a `.tres` Resource and route new behaviour through the weapon type/controller boundary. Keep shared Resource data immutable at runtime; store per-instance ammo, cooldown and durability in runtime state.
 
-`WeaponDefinition` is now a custom Resource at `scripts/weapons/weapon_definition.gd`. The default rifle data lives in `resources/weapons/cartoon_rifle.tres`. It stores weapon identity/type, damage, attack interval, range, magazine size, reserve ammo, reload duration, and optional viewmodel/projectile scenes. Runtime state such as current ammo remains in the controller, not in the shared Resource. New weapon definitions can be added as `.tres` resources without changing player movement code.
+## Known limitations and verification
 
-## Current limitations
-
-- The prototype still has one placeholder hitscan rifle.
-- Weapon viewmodel is a temporary primitive mesh; no imported rig or animation is connected yet.
-- Health is currently a prototype HUD value, not a complete damage/death/respawn system.
-- Mobile touch input and weapon switching are not implemented.
-- Validate scripts and scenes in Godot 4.6 before treating this architecture as runtime-tested.
+- The rifle, bat and brick viewmodels are still placeholders; imported Asset3 weapon art and animation rigs are not wired.
+- Melee currently uses a camera ray query, not an animated swing window or swept hit volume.
+- The brick projectile is a simple rigid body; collision layers, impact effects and pickup/refill loops need in-engine tuning.
+- The active weapon name is shown in HUD, but there is no dedicated weapon wheel or mobile touch selector.
+- Validate GDScript parsing, Resource loading, projectile collision and all combat flows in Godot 4.6 before treating them as runtime-tested.
