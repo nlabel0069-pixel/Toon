@@ -71,27 +71,42 @@ func _fire_melee() -> void:
 	_update_hud()
 
 func _throw_projectile() -> void:
-	if ammo <= 0:
-		if reserve_ammo > 0:
-			ammo = 1
-			reserve_ammo -= 1
-		else:
-			_update_hud()
-			return
+	# Validate every dependency before touching ammunition. A failed throw must be free.
+	if not is_instance_valid(_definition):
+		push_warning("WeaponController: no active weapon definition.")
+		return
 	var projectile_scene: PackedScene = _definition.projectile_scene
 	if projectile_scene == null:
 		push_warning("WeaponController: throwable has no projectile scene.")
 		return
-	var projectile := projectile_scene.instantiate()
 	var world := _player_body.get_tree().current_scene
 	if world == null:
-		projectile.queue_free()
+		push_warning("WeaponController: no active world to receive the projectile.")
 		return
+	if ammo <= 0 and reserve_ammo <= 0:
+		_update_hud()
+		return
+
+	var projectile := projectile_scene.instantiate()
+	if projectile == null or not projectile.has_method("launch"):
+		if is_instance_valid(projectile):
+			projectile.queue_free()
+		push_warning("WeaponController: projectile scene must provide launch(direction).")
+		return
+
 	world.add_child(projectile)
-	projectile.global_position = _weapon_camera.global_position + (-_weapon_camera.global_basis.z * 0.8) + (_weapon_camera.global_basis.x * 0.22) + (_weapon_camera.global_basis.y * -0.18)
-	if projectile.has_method("launch"):
-		projectile.launch(-_weapon_camera.global_basis.z)
-	ammo = 0
+	if projectile is Node3D:
+		projectile.global_position = _weapon_camera.global_position + (-_weapon_camera.global_basis.z * 0.8) + (_weapon_camera.global_basis.x * 0.22) + (_weapon_camera.global_basis.y * -0.18)
+	else:
+		projectile.queue_free()
+		push_warning("WeaponController: projectile root must be a Node3D.")
+		return
+	projectile.launch(-_weapon_camera.global_basis.z)
+
+	if ammo > 0:
+		ammo -= 1
+	else:
+		reserve_ammo -= 1
 	_fire_cooldown = _stat_float("attack_interval", 0.9)
 	_update_hud()
 
