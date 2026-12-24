@@ -1,5 +1,5 @@
 extends Node
-## Runtime state for a ranged weapon. Tuning is supplied by a WeaponDefinition Resource.
+## Runtime weapon state. Definitions are shared Resources; ammo is kept per weapon id.
 
 const DEFAULT_DEFINITION: WeaponDefinition = preload("res://resources/weapons/cartoon_rifle.tres")
 
@@ -12,14 +12,29 @@ var _player_body: CharacterBody3D
 var _weapon_camera: Camera3D
 var _hud: CanvasLayer
 var _definition: WeaponDefinition
+var _ammo_by_weapon: Dictionary = {}
 
 func configure(player_body: CharacterBody3D, weapon_camera: Camera3D, hud: CanvasLayer, weapon_definition: WeaponDefinition = null) -> void:
 	_player_body = player_body
 	_weapon_camera = weapon_camera
 	_hud = hud
-	_definition = weapon_definition if weapon_definition != null else DEFAULT_DEFINITION
-	ammo = _stat_int("magazine_size", 0)
-	reserve_ammo = _stat_int("starting_reserve", 0)
+	equip_definition(weapon_definition if weapon_definition != null else DEFAULT_DEFINITION)
+
+func equip_definition(next_definition: WeaponDefinition) -> void:
+	if next_definition == null:
+		push_warning("WeaponController: cannot equip an empty definition.")
+		return
+	if is_instance_valid(_definition):
+		_ammo_by_weapon[_definition.weapon_id] = [ammo, reserve_ammo]
+	_definition = next_definition
+	is_reloading = false
+	if _ammo_by_weapon.has(_definition.weapon_id):
+		var saved: Array = _ammo_by_weapon[_definition.weapon_id]
+		ammo = int(saved[0])
+		reserve_ammo = int(saved[1])
+	else:
+		ammo = _stat_int("magazine_size", 0)
+		reserve_ammo = _stat_int("starting_reserve", 0)
 	_update_hud()
 
 func tick(delta: float) -> void:
@@ -28,29 +43,71 @@ func tick(delta: float) -> void:
 func fire() -> void:
 	if is_reloading or _fire_cooldown > 0.0:
 		return
-	if ammo <= 0:
-		reload()
-		return
 	if not is_instance_valid(_player_body) or not is_instance_valid(_weapon_camera):
 		push_warning("WeaponController: missing player body or camera.")
 		return
+	match int(_definition.weapon_type):
+		WeaponDefinition.WeaponType.RANGED:
+			_fire_ranged()
+		WeaponDefinition.WeaponType.MELEE:
+			_fire_melee()
+		WeaponDefinition.WeaponType.THROWABLE:
+			_throw_projectile()
 
+func _fire_ranged() -> void:
+	if ammo <= 0:
+		reload()
+		return
 	ammo -= 1
 	_fire_cooldown = _stat_float("attack_interval", 0.2)
+	_raycast_hit(_stat_float("range_meters", 100.0), _stat_int("damage", 1))
+	_update_hud()
+
+func _fire_melee() -> void:
+	_fire_cooldown = _stat_float("attack_interval", 0.6)
+	_raycast_hit(_stat_float("range_meters", 2.8), _stat_int("damage", 30))
+	_update_hud()
+
+func _throw_projectile() -> void:
+	if ammo <= 0:
+		if reserve_ammo > 0:
+			ammo = 1
+			reserve_ammo -= 1
+		else:
+			_update_hud()
+			return
+	var projectile_scene: PackedScene = _definition.projectile_scene
+	if projectile_scene == null:
+		push_warning("WeaponController: throwable has no projectile scene.")
+		return
+	var projectile := projectile_scene.instantiate()
+	var world := _player_body.get_tree().current_scene
+	if world == null:
+		projectile.queue_free()
+		return
+	world.add_child(projectile)
+	projectile.global_position = _weapon_camera.global_position + (-_weapon_camera.global_basis.z * 0.8) + (_weapon_camera.global_basis.x * 0.22) + (_weapon_camera.global_basis.y * -0.18)
+	if projectile.has_method("launch"):
+		projectile.launch(-_weapon_camera.global_basis.z)
+	ammo = 0
+	_fire_cooldown = _stat_float("attack_interval", 0.9)
+	_update_hud()
+
+func _raycast_hit(distance: float, damage: int) -> void:
 	var origin := _weapon_camera.global_position
-	var distance := _stat_float("range_meters", 100.0)
 	var endpoint := origin + (-_weapon_camera.global_basis.z * distance)
 	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
 	query.exclude = [_player_body.get_rid()]
 	var hit := _player_body.get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
 		var collider: Object = hit.get("collider")
-		if collider != null and collider.has_method("apply_hit"):
-			collider.apply_hit(_stat_int("damage", 1))
-		_weapon_camera.rotation.x = clampf(_weapon_camera.rotation.x - 0.012, deg_to_rad(-82), deg_to_rad(82))
+		if collider != null:
+			if collider.has_method("apply_hit"):
+				collider.apply_hit(damage)
+			elif collider.has_method("apply_damage"):
+				collider.apply_damage(damage)
 	if is_instance_valid(_hud):
 		_hud.show_hit_marker(not hit.is_empty())
-	_update_hud()
 
 func reload() -> void:
 	var magazine_size := _stat_int("magazine_size", 0)
@@ -79,5 +136,7 @@ func _stat_float(property_name: StringName, fallback: float) -> float:
 	return float(_definition.get(property_name))
 
 func _update_hud() -> void:
-	if is_instance_valid(_hud):
-		_hud.update_ammo(ammo, reserve_ammo, is_reloading)
+	if not is_instance_valid(_hud):
+		return
+	_hud.update_ammo(ammo, reserve_ammo, is_reloading)
+	_hud.update_weapon_name(_definition.display_name if is_instance_valid(_definition) else "BRAK BRONI")
