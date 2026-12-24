@@ -12,6 +12,7 @@
 - [x] Player routes numeric 1/2/3 actions to inventory selection.
 - [x] Weapon controller dispatches ranged, melee and throwable attack types.
 - [x] Ammo state is retained per weapon id when switching.
+- [x] Throwable dependencies are validated before ammunition is consumed; failed projectile setup leaves ammo unchanged.
 - [x] Brick projectile has a dedicated scene and impact callback.
 - [x] HUD exposes the active weapon name.
 - [x] Target dummy uses a rigid body for directional knockback.
